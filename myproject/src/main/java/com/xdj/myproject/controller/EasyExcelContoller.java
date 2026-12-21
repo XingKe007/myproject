@@ -44,7 +44,7 @@ class EasyExcelContoller {
         List<Demo> list1 = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
             Demo demo = new Demo();
-            demo.setSno(i);
+            demo.setSno(String.valueOf(i));
             demo.setSname("data" + i);
             list1.add(demo);
         }
