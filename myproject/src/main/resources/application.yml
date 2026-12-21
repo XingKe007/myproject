@@ -1,0 +1,180 @@
+#服务器设置-----------------------
+server:
+  port: 8090
+  #  servlet:
+  #    #热部署
+  #    jsp:
+  #      init-parameters:
+  #        development: true
+  #    # post表单提交乱码
+  #    context-path: /user
+  tomcat:
+    uri-encoding: UTF-8
+
+#Spring设置-----------------------
+spring:
+  # Sharding-JDBC 分库分表：ds0 为原有数据库，ds1 为新增数据库
+  shardingsphere:
+    datasource:
+      names: ds0,ds1
+      ds0:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://localhost:3306/paydemo?characterEncoding=UTF8&serverTimezone=Asia/Shanghai&useUnicode=true&useSSl=false&allowMultiQueries=true&allowPublicKeyRetrieval=true
+        username: root
+        password: '123456'
+      ds1:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://localhost:3307/paydemo?characterEncoding=UTF8&serverTimezone=Asia/Shanghai&useUnicode=true&useSSl=false&allowMultiQueries=true&allowPublicKeyRetrieval=true
+        username: root
+        password: '123456'
+    rules:
+      sharding:
+        tables:
+          xdj_user:
+            actual-data-nodes: 'ds$->{0..1}.xdj_user_$->{0..1}'
+            database-strategy:
+              standard:
+                sharding-column: id
+                sharding-algorithm-name: user-db-inline
+            table-strategy:
+              standard:
+                sharding-column: id
+                sharding-algorithm-name: user-table-inline
+        sharding-algorithms:
+          # 分库：id % 4 为 0、1 路由到 ds0，2、3 路由到 ds1
+          user-db-inline:
+            type: INLINE
+            props:
+              algorithm-expression: 'ds$->{(id % 4).intdiv(2)}'
+          # 分表：id 偶数路由到 xdj_user_0，奇数路由到 xdj_user_1
+          user-table-inline:
+            type: INLINE
+            props:
+              algorithm-expression: 'xdj_user_$->{id % 2}'
+    props:
+      sql-show: true
+
+  #mybatis设置-----------------------
+
+  #  mybatis-plus:
+  #    configuration:
+  #      log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+  #出参的全局格式
+  jackson:
+    date-format: yyyy-MM-dd
+    time-zone: GMT+8
+  #文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 50MB
+      location:  C:\Users\mi  #指定临时目录
+
+
+  #连接redis
+
+
+  #Redis服务器地址
+  redis:
+    host: localhost
+
+    #Redis服务器连接端口
+    port: 6379
+    #Redis数据库索引（默认为0）
+    database:  0
+    #设置密码
+    password:
+    #连接超时时间（毫秒）
+    timeout: 1800000
+    #连接池最大连接数（使用负值表示没有限制）
+    lettuce:
+      pool:
+        max-active: 20
+        max-wait: -1
+        #连接池中的最大空闲连接
+        max-idle: 5
+        #连接池中的最小空闲连接
+        min-idle: 0
+
+
+
+
+#设置日志等级-----------------------
+#logging:
+#  config: classpath:log4j.xml
+#  level:
+#    root: error
+#    com.libin.dao: debug
+#    com.libin.service: warn
+#    com.libin.controller: warn
+
+#文件系统
+#fdfs:
+#  tracker-list: pro1:22122,pro2:22122
+#  # 配置默认缩略图
+#  thumb-image:
+#    height: 80
+#    width: 80
+#mybatis:
+#  mapper-locations: classpath:mybatis/mapper/*.xml
+#  type-aliases-package: com.xdj.myproject.pojo
+#  executor-type: batch #开启mybatis的批处理
+#  check-config-location: true
+
+mybatis-plus:
+  # 如果配置了该属性，则仅仅会扫描路径下以该类作为父类的域对象
+  #  type-aliases-super-type: com.xxx.xxx
+  # 枚举类 扫描路径，如果配置了该属性，会将路径下的枚举类进行注入，让实体类字段能够简单快捷的使用枚举属性
+  #  type-enums-package: classpath:mybatis/mapper/*.xml
+  mapper-locations:  classpath:mybatis/mapper/*.xml
+  # 项目启动会检查xml配置存在（只在开发时打开）
+  check-config-location: true
+  # SIMPLE：该执行器类型不做特殊的事情，为每个语句的执行创建一个新的预处理语句，REUSE：改执行器类会复用预处理语句，BATCH：该执行器类型会批量执行所有的更新语句
+  executor-type: REUSE
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    call-setters-on-nulls: true
+    # 全局地开启或关闭配置文件中的所有映射器已经配置的任何缓存，默认为 true
+    cache-enabled: true
+    # 懒加载
+    aggressive-lazy-loading: true
+    # MyBatis 自动映射策略，通过该配置可指定 MyBatis 是否并且如何来自动映射数据表字段与对象的属性
+    # none：不启用自动映射
+    # partial：只对非嵌套的 resultMap 进行自动映射
+    # full：对所有的 resultMap 都进行自动映射
+    auto-mapping-behavior: partial
+    # MyBatis 自动映射时未知列或未知属性处理策略，通过该配置可指定 MyBatis 在自动映射过程中遇到未知列或者未知属性时如何处理
+    # none：不做任何处理 (默认值)
+    # warning：以日志的形式打印相关警告信息
+    # failing：当作映射失败处理，并抛出异常和详细信息
+    auto-mapping-unknown-column-behavior: none
+    # 是否允许映射结果为多个数据集
+    multiple-result-sets-enabled: false
+  global-config:
+    db-config:
+      # 表名下划线命名默认为true
+      table-underline: false
+      # 是否开启大写命名，默认不开启
+      capital-mode: false
+      field-strategy: not_empty
+      id-type: input
+
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: "*"
+
+
+
+ftp:
+  ip: localhost
+  port: 21
+  user:
+  pass:

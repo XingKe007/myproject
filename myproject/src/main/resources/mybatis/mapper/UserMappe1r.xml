@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper  namespace="com.xdj.myproject.mapper.UserMapper">
+    <select id="queryUser" resultType="com.xdj.myproject.bean.XdjUser">
+        select * from xdj_user
+    </select>
+
+    <select id="queryUserByItems" resultType="com.xdj.myproject.bean.XdjUser">
+        select * from xdj_user
+        where  name = #{name}
+    </select>
+
+</mapper>
