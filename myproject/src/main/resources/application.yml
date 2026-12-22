@@ -178,3 +178,12 @@ ftp:
   port: 21
   user:
   pass:
+
+# AOP 动态数据源：master 使用 ShardingSphere 数据源，slave 为独立数据源
+dynamic:
+  datasource:
+    slave:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://localhost:3307/paydemo?characterEncoding=UTF8&serverTimezone=Asia/Shanghai&useUnicode=true&useSSL=false&allowMultiQueries=true&allowPublicKeyRetrieval=true
+      username: root
+      password: '123456'
