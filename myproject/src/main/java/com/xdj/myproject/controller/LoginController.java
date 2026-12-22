@@ -1,5 +1,6 @@
 package com.xdj.myproject.controller;
 
+import com.xdj.myproject.annotation.SystemLog;
 import com.xdj.myproject.bean.LoginVo;
 import com.xdj.myproject.bean.ResponseBean;
 import com.xdj.myproject.bean.SysMenu;
@@ -52,6 +53,7 @@ public class LoginController {
      * 登录：校验用户名密码，成功后返回 JWT 以及该用户可见的角色与菜单
      */
     @PostMapping("/login")
+    @SystemLog(module = "登录认证", value = "用户登录", saveResult = false)
     public ResponseBean login(@RequestBody LoginVo loginVo) {
         if (loginVo == null || StringUtils.isBlank(loginVo.getUsername())) {
             return new ResponseBean(400, "用户名不能为空", null);

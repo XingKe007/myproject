@@ -1,6 +1,7 @@
 package com.xdj.myproject.controller;
 
 import com.github.pagehelper.PageInfo;
+import com.xdj.myproject.annotation.SystemLog;
 import com.xdj.myproject.bean.XdjUser;
 import com.xdj.myproject.bean.XdjUserVo;
 import com.xdj.myproject.service.UserService;
@@ -33,6 +34,7 @@ public class UserController implements Cloneable {
     @RequiresPermissions("system:user:list")
     @RequestMapping("queryUser")
     @ResponseBody
+    @SystemLog(module = "用户管理", value = "查询用户列表")
     public PageInfo<XdjUser>  queryUserById(@RequestBody XdjUserVo userVo) {
         return userService.queryUser(userVo);
     }
@@ -40,6 +42,7 @@ public class UserController implements Cloneable {
     @RequiresPermissions("system:user:list")
     @RequestMapping("queryUserplus")
     @ResponseBody
+    @SystemLog(module = "用户管理", value = "查询用户列表(增强)")
     public PageInfo<XdjUser>  queryUserplus(@RequestBody XdjUserVo userVo) {
         return userService_plus.queryUser(userVo);
     }
