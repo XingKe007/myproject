@@ -44,9 +44,12 @@ public class RSAUtil {
      */
     public static final String KEY_RSA_PRIVATEKEY = "RSAPrivateKey";
     /**
-     * 定义签名算法
+     * 定义签名算法：SHA-256 摘要 + RSA 签名。
+     * 原 MD5withRSA 因 MD5 已被碰撞攻击攻破而弃用。
+     * 签名即时生成即时校验、无存量数据，故不做 MD5 验签回退
+     * ——回退到 MD5 会重新引入碰撞伪造的攻击面。
      */
-    private final static String KEY_RSA_SIGNATURE = "MD5withRSA";
+    private final static String KEY_RSA_SIGNATURE = "SHA256withRSA";
 
     /**
      * 生成公私密钥对
@@ -380,28 +383,21 @@ public class RSAUtil {
         System.out.println("privateKey = " + privateKey);
         System.out.println("formatStr(publicKey,false) = " + formatStr(publicKey, true));
         System.out.println("formatStr(privateKey,false) = " + formatStr(privateKey, false));
-        //由前四行代码获得公、私密钥
-        publicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlbCn4PsMgvAuTZNOixhiu6sCm9xGFb70Px7PwyJYnCJYW6ycUkXYftAhYS5kX26/0ztY+ypikwOXWmRFDBeRZFv34nq0VSbgwp2FGADsmpSBVHCDbsQADw4w4xyNZ8HSQ7Ymm7GQYJim2HIh6LJTsi0z2RWGfxkAkNAodi7H3Cy9INrV6ByAIfHR/jRd4J67mLier/IHQEUG8Eo/vTTodPeoIRYzH46L9yuzUan7TRQTuNkwzGqb/NlNjGr9jMSRmk8YBqtffekPrnvkLAtBObG5R2G2/OLsggRnwmd5Tv5ws2nWqxDNipLahWboO8DeDsbJgdfxlyHGDohUL2WJZQIDAQAB";
         String str = "1 InnoDB 支持表锁和行锁，使用索引作为检索条件修改数据时采用行锁，否则采用表锁。\n" +
                 "2 InnoDB 自动给修改操作加锁，给查询操作不自动加锁" +
                 "3 行锁可能因为未使用索引而升级为表锁，所以除了检查索引是否创建的同时，也需要通过explain执行计划查询索引是否被实际使用。, RSA!";
-        // 公钥加密，私钥解密
-        String enStr1 = RSAUtil.encryptByPublic(str, publicKey);
-        System.out.println("公钥加密后："+enStr1);
-        String deStr1 = RSAUtil.decryptByPrivate(enStr1, privateKey);
-        System.out.println("私钥解密后："+deStr1);
-        // 私钥加密，公钥解密
-        String enStr2 = RSAUtil.encryptByPrivate(str, privateKey);
-        System.out.println("私钥加密后："+enStr2);
-        String deStr2 = RSAUtil.decryptByPublic(enStr2, publicKey);
-        System.out.println("公钥解密后："+deStr2);
-        // 产生签名
-        String sign = sign(enStr2, privateKey);
-        System.out.println("签名:"+sign);
-        // 验证签名
-        boolean status = verify(enStr2, publicKey, sign);
-        System.out.println("状态:"+status);
 
+        // 发送方：先对原始数据签名，再用接收方公钥加密
+        String sign = RSAUtil.sign(str, privateKey);//发送方私钥
+        System.out.println("签名:" + sign);
+        String enStr = RSAUtil.encryptByPublic(str, publicKey);
+        System.out.println("公钥加密后：" + enStr);
+
+        // 接收方：先用私钥解密，再对解密后的数据验签
+        String deStr = RSAUtil.decryptByPrivate(enStr, privateKey);
+        System.out.println("私钥解密后：" + deStr);
+        boolean status = RSAUtil.verify(deStr, publicKey, sign);//发送方公钥
+        System.out.println("验签状态:" + status);
     }
 
 }

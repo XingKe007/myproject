@@ -41,11 +41,17 @@ public class UserImpl implements UserService {
         System.out.println("privateKey:" +privateKey);
         System.out.println("publicKey:" +publicKey);
 
-        String encryptingStr = RSAUtil.encryptByPrivate(userBeanList.get(0).getName(), privateKey);
+        // 发送方：先签名，再用公钥加密
+        String rawName = userBeanList.get(0).getName();
+        String sign = RSAUtil.sign(rawName, privateKey);
+        String encryptingStr = RSAUtil.encryptByPublic(rawName, publicKey);
+        System.out.println("sign: " + sign);
         System.out.println("encryptingStr: " + encryptingStr);
 
-        String decryptingStr = RSAUtil.decryptByPublic(encryptingStr, publicKey);
+        // 接收方：先解密，再验签
+        String decryptingStr = RSAUtil.decryptByPrivate(encryptingStr, privateKey);
         System.out.println("decryptingStr: " + decryptingStr);
+        System.out.println("verify: " + RSAUtil.verify(decryptingStr, publicKey, sign));
         RBucket<Object> bucket = redissonClient.getBucket("xdj");
         Object o = bucket.get();
         bucket.set("123");
